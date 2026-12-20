@@ -27,11 +27,21 @@ with tab1:
     uploaded_files = st.file_uploader("Upload PDFs", type="pdf", accept_multiple_files=True)
     if uploaded_files:
         for f in uploaded_files:
+            if f.size == 0:
+                st.warning(f"{f.name} is empty and was skipped.")
+                continue
             with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
                 tmp.write(f.getvalue())
-                loader = PyPDFLoader(tmp.name)
+                tmp.flush()
+                tmp_path = tmp.name
+
+            try:
+                loader = PyPDFLoader(tmp_path)
                 docs.extend(loader.load())
-            os.unlink(tmp.name)
+            finally:
+                if os.path.exists(tmp_path):
+                    os.unlink(tmp_path)
+
         st.success(f"Loaded {len(uploaded_files)} PDF(s)")
 
 with tab2:
