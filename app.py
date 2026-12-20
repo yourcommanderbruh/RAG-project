@@ -13,7 +13,9 @@ from tenacity import retry, wait_exponential, stop_after_attempt, retry_if_excep
 from google.api_core.exceptions import ResourceExhausted
 import tempfile
 
+
 load_dotenv()
+api_key = st.secrets.get("GOOGLE_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
 st.set_page_config(page_title="RAG Research Assistant", layout="wide")
 st.title("Multi-Source RAG Research Assistant")
@@ -62,7 +64,10 @@ if docs:
     splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
     chunks = splitter.split_documents(docs)
 
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="gemini-embedding-001",
+        google_api_key=api_key
+    )
 
     # --- Rate-limit-safe batched embedding ---
     # Free tier for gemini-embedding-001 allows ~100 embedding requests/minute.
